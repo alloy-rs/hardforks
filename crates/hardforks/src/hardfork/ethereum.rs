@@ -290,6 +290,7 @@ impl EthereumHardfork {
             Self::Osaka => Some(MAINNET_OSAKA_TIMESTAMP),
             Self::Bpo1 => Some(MAINNET_BPO1_TIMESTAMP),
             Self::Bpo2 => Some(MAINNET_BPO2_TIMESTAMP),
+            Self::Amsterdam => Some(MAINNET_AMSTERDAM_TIMESTAMP),
             _ => None,
         }
     }
@@ -432,7 +433,7 @@ impl EthereumHardfork {
     }
 
     /// Ethereum mainnet list of hardforks.
-    pub const fn mainnet() -> [(Self, ForkCondition); 21] {
+    pub const fn mainnet() -> [(Self, ForkCondition); 22] {
         [
             (Self::Frontier, ForkCondition::Block(MAINNET_FRONTIER_BLOCK)),
             (Self::Homestead, ForkCondition::Block(MAINNET_HOMESTEAD_BLOCK)),
@@ -462,6 +463,7 @@ impl EthereumHardfork {
             (Self::Osaka, ForkCondition::Timestamp(MAINNET_OSAKA_TIMESTAMP)),
             (Self::Bpo1, ForkCondition::Timestamp(MAINNET_BPO1_TIMESTAMP)),
             (Self::Bpo2, ForkCondition::Timestamp(MAINNET_BPO2_TIMESTAMP)),
+            (Self::Amsterdam, ForkCondition::Timestamp(MAINNET_AMSTERDAM_TIMESTAMP)),
         ]
     }
 
@@ -644,7 +646,8 @@ impl EthereumHardfork {
                 _i if timestamp < MAINNET_OSAKA_TIMESTAMP => Self::Prague,
                 _i if timestamp < MAINNET_BPO1_TIMESTAMP => Self::Osaka,
                 _i if timestamp < MAINNET_BPO2_TIMESTAMP => Self::Bpo1,
-                _ => Self::Bpo2,
+                _i if timestamp < MAINNET_AMSTERDAM_TIMESTAMP => Self::Bpo2,
+                _ => Self::Amsterdam,
             }),
             NamedChain::Sepolia => Some(match timestamp {
                 _i if timestamp < SEPOLIA_PARIS_TIMESTAMP => Self::London,
@@ -978,6 +981,9 @@ mod tests {
             (Chain::mainnet(), MAINNET_OSAKA_TIMESTAMP, EthereumHardfork::Osaka),
             (Chain::mainnet(), MAINNET_BPO1_TIMESTAMP, EthereumHardfork::Bpo1),
             (Chain::mainnet(), MAINNET_BPO2_TIMESTAMP, EthereumHardfork::Bpo2),
+            (Chain::mainnet(), MAINNET_AMSTERDAM_TIMESTAMP - 1, EthereumHardfork::Bpo2),
+            (Chain::mainnet(), MAINNET_AMSTERDAM_TIMESTAMP, EthereumHardfork::Amsterdam),
+            (Chain::mainnet(), MAINNET_AMSTERDAM_TIMESTAMP + 1, EthereumHardfork::Amsterdam),
             // Sepolia
             // At block 0: London
             (Chain::sepolia(), SEPOLIA_PARIS_TIMESTAMP - 1, EthereumHardfork::London),
@@ -1105,6 +1111,20 @@ mod tests {
             );
             assert_eq!(fork.activation_timestamp(Chain::mainnet()), Some(timestamp));
         }
+    }
+
+    #[test]
+    fn mainnet_amsterdam_activation() {
+        let forks = EthereumChainHardforks::mainnet();
+        // Beacon genesis plus Gloas epoch * slots per epoch * seconds per slot.
+        assert_eq!(MAINNET_AMSTERDAM_TIMESTAMP, 1_606_824_023 + 505_600 * 32 * 12);
+        assert_eq!(
+            EthereumHardfork::Amsterdam.activation_timestamp(Chain::mainnet()),
+            Some(1_800_974_423)
+        );
+        assert!(!forks.is_amsterdam_active_at_timestamp(MAINNET_AMSTERDAM_TIMESTAMP - 1));
+        assert!(forks.is_amsterdam_active_at_timestamp(MAINNET_AMSTERDAM_TIMESTAMP));
+        assert!(forks.is_amsterdam_active_at_timestamp(MAINNET_AMSTERDAM_TIMESTAMP + 1));
     }
 
     #[test]
