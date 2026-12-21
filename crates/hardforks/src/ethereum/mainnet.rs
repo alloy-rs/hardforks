@@ -90,3 +90,5 @@ pub const MAINNET_OSAKA_TIMESTAMP: u64 = 1_764_798_551;
 pub const MAINNET_BPO1_TIMESTAMP: u64 = 1_765_290_071;
 /// BPO2 hardfork activation timestamp is 1767747671.
 pub const MAINNET_BPO2_TIMESTAMP: u64 = 1_767_747_671;
+/// Amsterdam hard fork activation timestamp is 1800974423.
+pub const MAINNET_AMSTERDAM_TIMESTAMP: u64 = 1_800_974_423;
